@@ -64,11 +64,41 @@ func partOne(content []string) error {
 	return nil
 }
 
+// Literally copy paste from partOne, but look for min instead of max
+func partTwo(content []string) error {
+	ids := map[int]int{}
+	for _, rawId := range content {
+		id, err := strconv.Atoi(rawId)
+		if err != nil {
+			return err
+		}
+		ids[id]++
+	}
+	pairs := make(PairList, len(ids))
+	i := 0
+	for k, v := range ids {
+		pairs[i] = Pair{k, v}
+		i++
+	}
+	// https://stackoverflow.com/a/18695740
+	sort.Sort(pairs)
+
+	result := pairs[0].Key * pairs[1].Key * pairs[2].Key
+	fmt.Println(result)
+	return nil
+}
+
 func main() {
 	content, err := getContent("input.txt")
 	if err != nil {
 		fmt.Println(err)
 	}
 
-	partOne(content)
+	if err := partOne(content); err != nil {
+		fmt.Println(err)
+	}
+
+	if err := partTwo(content); err != nil {
+		fmt.Println(err)
+	}
 }
