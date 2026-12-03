@@ -57,7 +57,7 @@ func partTwo(content []string) {
 	instructions := content[0]
 	distance := 0
 	currentPos := "r"
-	waypointCount := map[string]int {}
+	waypointCount := map[string]int{}
 	for _, c := range instructions {
 		instruction := string(c)
 		waypointCount[instruction]++
@@ -79,7 +79,7 @@ func partTwo(content []string) {
 		if waypoints[waypoint] >= waypoints[currentPos] {
 			first += 6
 		}
-		distance += first + 6*(waypointCount[waypoint] - 1)
+		distance += first + 6*(waypointCount[waypoint]-1)
 		currentPos = waypoint
 	}
 	fmt.Println(distance)
