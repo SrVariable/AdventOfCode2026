@@ -22,36 +22,45 @@ func getContent(inputPath string) ([]string, error) {
 
 type Tree []byte
 type Forest []Tree
-type Point struct{
+
+type Point struct {
 	x int
 	y int
 }
+
 func (p Point) Equals(p2 Point) bool {
 	return p.x == p2.x && p.y == p2.y
 }
 
-type SquarePosition struct{
+type Square struct {
 	a Point
 	b Point
 	c Point
 	d Point
 }
 
-var squarePositions []SquarePosition
-func isRepeatedPosition(s2 SquarePosition) bool {
-	for _, s := range squarePositions {
-		if s.a.Equals(s2.a) &&
-			s.b.Equals(s2.b) &&
-			s.c.Equals(s2.c) &&
-			s.d.Equals(s2.d) {
-				return true
+func (s Square) Equals(s2 Square) bool {
+	return s.a.Equals(s2.a) &&
+		s.b.Equals(s2.b) &&
+		s.c.Equals(s2.c) &&
+		s.d.Equals(s2.d)
+}
+
+type Squares []Square
+
+func (ss Squares) Contains(s2 Square) bool {
+	for _, s := range ss {
+		if s.Equals(s2) {
+			return true
 		}
 	}
 	return false
 }
 
-func getSquares(forest Forest, forestSize int, squareSize int) int {
-	squares := 0
+var squares Squares
+
+func countSquares(forest Forest, forestSize, squareSize, rotation int) int {
+	squareAmount := 0
 	squareSize--
 
 	for i := range forestSize {
@@ -59,33 +68,36 @@ func getSquares(forest Forest, forestSize int, squareSize int) int {
 			break
 		}
 		for j := range forestSize {
-			if j+squareSize >= forestSize {
+			if j+rotation >= forestSize ||
+				i+squareSize-rotation < 0 ||
+				(i+rotation >= forestSize || j+squareSize >= forestSize) ||
+				(j+squareSize-rotation >= forestSize || j+squareSize-rotation < 0) {
 				break
 			}
-			isSquare := string(forest[i][j]) == "#" &&
-				string(forest[i+squareSize][j]) == "#" &&
-				string(forest[i][j+squareSize]) == "#" &&
-				string(forest[i+squareSize][j+squareSize]) == "#"
-			if isSquare {
-				squarePosition := SquarePosition{
-					Point{i, j},
-					Point{i+squareSize, j},
-					Point{i, j+squareSize},
-					Point{i+squareSize, j+squareSize},
+			isRotatedSquare := string(forest[i][j+rotation]) == "#" && // left up
+				string(forest[i+squareSize-rotation][j]) == "#" && // left down
+				string(forest[i+rotation][j+squareSize]) == "#" && // right up
+				string(forest[i+squareSize][j+squareSize-rotation]) == "#" // right down
+			if isRotatedSquare {
+				square := Square{
+					Point{i, j + rotation},
+					Point{i + squareSize - rotation, j},
+					Point{i + rotation, j + squareSize},
+					Point{i + squareSize, j + squareSize - rotation},
 				}
-				if isRepeatedPosition(squarePosition) {
+				if squares.Contains(square) {
 					continue
 				}
-				squares++
-				squarePositions = append(squarePositions, squarePosition)
+				squareAmount++
+				squares = append(squares, square)
 			}
 		}
 	}
-	return squares
+	return squareAmount
 }
 
 func partOne(content []string) {
-	squares := 0
+	squareAmount := 0
 	forest := make(Forest, len(content))
 	for i, v := range content {
 		forest[i] = Tree(v)
@@ -94,52 +106,13 @@ func partOne(content []string) {
 		if squareSize == 0 || squareSize == 1 {
 			continue
 		}
-		squares += getSquares(forest, len(forest), squareSize)
+		squareAmount += countSquares(forest, len(forest), squareSize, 0)
 	}
-	fmt.Println(squares)
+	fmt.Println(squareAmount)
 }
 
-func getAllSquares(forest Forest, forestSize, squareSize, rotation int) int {
-	squares := 0
-	squareSize--
-
-	for i := range forestSize {
-		if i+squareSize >= forestSize {
-			break
-		}
-		for j := range forestSize {
-			if (j+squareSize-rotation >= forestSize || j+squareSize-rotation < 0) ||
-				j+rotation >= forestSize ||
-				i+squareSize-rotation < 0 ||
-				i+rotation >= forestSize ||
-				j+squareSize >= forestSize {
-				break
-			}
-			isRotatedSquare := string(forest[i][j+rotation]) == "#" &&      // left up
-				string(forest[i+squareSize-rotation][j]) == "#" &&          // left down
-				string(forest[i+rotation][j+squareSize]) == "#" &&          // up right
-				string(forest[i+squareSize][j+squareSize-rotation]) == "#"  // down right
-			if isRotatedSquare {
-				squarePosition := SquarePosition{
-					Point{i, j+rotation},
-					Point{i+squareSize-rotation, j},
-					Point{i+rotation, j+squareSize},
-					Point{i+squareSize, j+squareSize-rotation},
-				}
-				if isRepeatedPosition(squarePosition) {
-					continue
-				}
-				squares++
-				squarePositions = append(squarePositions, squarePosition)
-			}
-		}
-	}
-	return squares
-}
-
-// TODO(srvariable): Refactor this spaghetti
 func partTwo(content []string) {
-	squares := 0
+	squareAmount := 0
 	forest := make(Forest, len(content))
 	for i, v := range content {
 		forest[i] = Tree(v)
@@ -148,12 +121,11 @@ func partTwo(content []string) {
 		if squareSize == 0 || squareSize == 1 {
 			continue
 		}
-		squares += getSquares(forest, len(forest), squareSize)
 		for rotation := range len(forest) {
-			squares += getAllSquares(forest, len(forest), squareSize, rotation)
+			squareAmount += countSquares(forest, len(forest), squareSize, rotation)
 		}
 	}
-	fmt.Println(squares)
+	fmt.Println(squareAmount)
 }
 
 func main() {
