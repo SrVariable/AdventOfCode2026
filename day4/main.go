@@ -64,7 +64,7 @@ func getInstructionLength(barcode string) int {
 	for i := nColors; i < len(barcode); i++ {
 		chunk := barcode[:i]
 		if isThisThePattern(chunk, barcode) {
-			fmt.Println(barcode, chunk, len(chunk))
+			//fmt.Println(barcode, chunk, len(chunk))
 			return len(chunk)
 		}
 	}
@@ -75,15 +75,21 @@ func partOne(content []string) {
 	totalInstructionLength := 0
 
 	for _, barcode := range content {
-		instructionLength := getInstructionLength(barcode)
-		totalInstructionLength += instructionLength
+		totalInstructionLength += getInstructionLength(barcode)
 	}
 
 	fmt.Println(totalInstructionLength)
 }
 
 func partTwo(content []string) {
+	var barcode strings.Builder
+	for _, line := range content {
+		barcode.WriteString(strings.Trim(line, "\n"))
+	}
+	fmt.Println(barcode.String())
+	totalInstructionLength := getInstructionLength(barcode.String())
 
+	fmt.Println(totalInstructionLength)
 }
 
 func main() {
