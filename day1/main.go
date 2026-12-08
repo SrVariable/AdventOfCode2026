@@ -92,13 +92,16 @@ func main() {
 	content, err := getContent("input.txt")
 	if err != nil {
 		fmt.Println(err)
+		return
 	}
 
 	if err := partOne(content); err != nil {
 		fmt.Println(err)
+		return
 	}
 
 	if err := partTwo(content); err != nil {
 		fmt.Println(err)
+		return
 	}
 }

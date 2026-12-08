@@ -86,7 +86,6 @@ func partTwo(content []string) {
 	for _, line := range content {
 		barcode.WriteString(strings.Trim(line, "\n"))
 	}
-	fmt.Println(barcode.String())
 	totalInstructionLength := getInstructionLength(barcode.String())
 
 	fmt.Println(totalInstructionLength)

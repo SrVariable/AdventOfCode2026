@@ -132,6 +132,7 @@ func main() {
 	content, err := getContent("input.txt")
 	if err != nil {
 		fmt.Println(err)
+		return
 	}
 
 	partOne(content)
