@@ -107,39 +107,23 @@ func partOne(content []string) {
 		}
 	}
 
-	var values2 []int
-	for i := range instructions {
-		for j := range values {
-			if values[j] == 0 {
-				continue
-			}
-			value := decodeInstruction(instructions[i], values[j])
-			if !slices.Contains(values2, value) {
-				values2 = append(values2, value)
-			}
-		}
-	}
-	for i := range values2 {
-		if !slices.Contains(values, values2[i]) {
-			values = append(values, values2[i])
-		}
-	}
-
-	values2 = []int{}
-	for i := range instructions {
-		for j := range values {
-			if values[j] == 0 {
-				continue
-			}
-			value := decodeInstruction(instructions[i], values[j])
-			if !slices.Contains(values2, value) {
-				values2 = append(values2, value)
+	for range 2 {
+		var values2 []int
+		for i := range instructions {
+			for j := range values {
+				if values[j] == 0 {
+					continue
+				}
+				value := decodeInstruction(instructions[i], values[j])
+				if !slices.Contains(values2, value) {
+					values2 = append(values2, value)
+				}
 			}
 		}
-	}
-	for i := range values2 {
-		if !slices.Contains(values, values2[i]) {
-			values = append(values, values2[i])
+		for i := range values2 {
+			if !slices.Contains(values, values2[i]) {
+				values = append(values, values2[i])
+			}
 		}
 	}
 
@@ -151,6 +135,38 @@ func partOne(content []string) {
 }
 
 func partTwo(content []string) {
+	instructions := strings.Split(content[0], " ")
+	var values []int
+	for i := range instructions {
+		value := decodeInstruction(instructions[i], 0)
+		if !slices.Contains(values, value) {
+			values = append(values, value)
+		}
+	}
+
+	for {
+		prevLen := len(values)
+		for i := range instructions {
+			for j := range values {
+				if values[j] == 0 {
+					continue
+				}
+				value := decodeInstruction(instructions[i], values[j])
+				if !slices.Contains(values, value) && value < 10000 {
+					values = append(values, value)
+				}
+			}
+		}
+		if prevLen == len(values) {
+			break
+		}
+	}
+
+	sum := 0
+	for i := range values {
+		sum += values[i]
+	}
+	fmt.Println(sum)
 }
 
 func main() {
